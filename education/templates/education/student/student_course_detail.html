@@ -1,0 +1,99 @@
+{% extends 'education/student/student_navbar.html' %}
+{% load static %}
+{% block title %} Admin Panel {% endblock %}
+{% block css %}
+{% endblock %}
+{% block body %}
+<section>
+    <div class="container">
+        <div class="row p-5 justify-content-center">
+            <div class="">
+                <h2 class="brown-bg p-1 dark-blue col-md-6 mb-5">{{ course.name}} Course Information</h2>
+                <div class="row">
+                    <div class="col-md-3">
+                        <p class=" p-1 dark-blue fw-bold  hed-color ">Course Title</p>
+                    </div>
+                    <div class="col-md-8">
+                        <p class=" p-1 dark-blue col-md-8">{{ course.name }}</p>
+                        
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <p class=" p-1 dark-blue fw-bold  hed-color "> Course Content Description</p>
+                    </div>
+                    <div class="col-md-8">
+                        <p class=" p-1 dark-blue col-md-8">{{course.description}}</p>
+                        
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <p class=" p-1 dark-blue fw-bold  hed-color "> Start Date</p>
+                    </div>
+                    <div class="col-md-8">
+                        <p class=" p-1 dark-blue col-md-8">{{ course.start_date }}</p>
+                        
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <p class=" p-1 dark-blue fw-bold  hed-color "> End Date</p>
+                    </div>
+                    <div class="col-md-8">
+                        <p class=" p-1 dark-blue col-md-8">{{course.end_date }}</p>
+                        
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <p class=" p-1 dark-blue fw-bold  hed-color "> Course Teacher</p>
+                    </div>
+                    <div class="col-md-8">
+                       
+                            <p class=" p-1 dark-blue col-md-8">{{ course.teacher.full_name }}</p>
+                        
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <p class=" p-1 dark-blue fw-bold  hed-color "> Course Students</p>
+                    </div>
+                    <div class="col-md-8">
+                        <ul>
+                            {% for stu in course.students.all %}
+                                <li>
+                                    
+                                            {{ stu.full_name }}
+                                
+                                    
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'submit_attendance' %}?student_id={{ student.id }}&course_id={{ course.id }}">Submit Attendance</a>
+
+                </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="container pb-5">
+    <h3>Tasks</h3>
+    {% for task in course.tasks.all %}
+    <div class="card p-3 m-2">
+        <p class="mb-1">{{ task.description }}</p>
+        <small>Deadline: {{ task.deadline }}</small>
+        {% for submission in task.submissions.all %}{% if submission.student == student %}
+        <small class="text-success">Submitted {{ submission.created_at|date:'M j, Y' }}{% if submission.grade is not None %} - Grade: {{ submission.grade }}{% endif %}</small>
+        {% endif %}{% endfor %}
+        <a href="{% url 'submit_file' task.id %}" class="btn btn-sm btn-outline-success mt-2" style="width: fit-content;">Submit file</a>
+    </div>
+    {% empty %}
+    <p>No tasks for this course yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

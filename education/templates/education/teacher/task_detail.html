@@ -1,0 +1,41 @@
+{% extends 'education/teacher/teacher_navbar.html' %}
+
+{% block body %}
+ <section>
+    <div class="container p-5">
+        <h1>{{ object.description }}</h1>
+        <p>Deadline: {{ object.deadline }}</p>
+    
+        {% if object.attachment %}
+            <p>Attachment: <a href="{{ object.attachment.url }}">{{ object.attachment.name }}</a></p>
+        {% endif %}
+    
+        <h2>Submissions:</h2>
+        {% for submission in submissions %}
+            <div class="card p-3 m-2 ">
+                <p>{{ submission.student }} submitted a file on {{ submission.created_at|date:'F j, Y, g:i a' }}</p>
+                {% if submission.file %}
+                    <p>File: <a href="{{ submission.file.url }}">{{ submission.file.name }}</a></p>
+                    {% if request.user == object.course.teacher.user %}
+                    <form action="{% url 'grade_submission' submission.pk %}" method="post" class="d-flex gap-2 align-items-center">
+                        {% csrf_token %}
+                        <label for="grade-{{ submission.pk }}">Grade:</label>
+                        <input type="number" min="0" name="grade" id="grade-{{ submission.pk }}" value="{{ submission.grade|default_if_none:'' }}" class="form-control" style="max-width: 120px;">
+                        <input type="submit" value="Save grade" class="btn btn-sm btn-success">
+                    </form>
+                    {% elif submission.grade is not None %}
+                    <p>Grade: {{ submission.grade }}</p>
+                    {% endif %}
+                {% else %}
+                    <p>No file submitted yet</p>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p>No submissions yet</p>
+        {% endfor %}
+        <div>
+            <a href="{% url 'task_delete' object.id %}" class="btn btn-outline-danger">delete</a>
+        </div>
+    </div>
+ </section>
+{% endblock %}
